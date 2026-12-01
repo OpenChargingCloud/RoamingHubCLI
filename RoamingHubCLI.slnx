@@ -15,6 +15,7 @@
     <Project Path="libs/WWCP_OCPI/WWCP_OCPIv2.3.0/WWCP_OCPIv2.3.0.csproj" />
     <Project Path="libs/WWCP_OCPI/WWCP_OCPIv2.3.0_Adapter/WWCP_OCPIv2.3.0_Adapter.csproj" />
     <Project Path="libs/WWCP_OCPI/WWCP_OCPI_Common/WWCP_OCPI_Common.csproj" />
+    <Project Path="libs/WWCP_OCPI/WWCP_OCPI_Node/WWCP_OCPI_Node.csproj" />
   </Folder>
   <Folder Name="/Dependencies/OpenChargingCloud/">
     <Project Path="libs/WWCP_Core/WWCP_Core/WWCP_Core.csproj" />
