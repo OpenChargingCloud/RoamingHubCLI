@@ -60,7 +60,7 @@ dotnet build RoamingHubCLI.slnx
 dotnet run --project RoamingHubCLI
 ```
 
-The build needs the .NET 10 SDK and Node.js: the web interface is built by npm
+The build needs the .NET 11 SDK and Node.js: the web interface is built by npm
 and embedded into the assembly, so the hub is one thing to deploy. `dotnet
 build -p:SkipFrontendBuild=true` leaves the npm step out and reuses whatever is
 in `libs/RoamingHub/RoamingHub/Frontend/dist`.
@@ -148,6 +148,41 @@ certificate store `certificates/` and the log files in `logs/`;
 `configuration.json` follows when a page first saves something, and
 `known-servers.json` when a server is first believed. All of them are this
 installation's and none of them the source's, so git ignores them.
+
+### Running it under systemd
+
+On Linux the hub runs as a systemd service without anything of its own:
+it writes its unit itself, and WWCP_Node's README,
+[Running under systemd](https://github.com/OpenChargingCloud/WWCP_Node#running-under-systemd),
+says what the unit does and why. For the hub:
+
+```
+dotnet publish RoamingHubCLI --configuration Release --runtime linux-x64 --output /opt/roaminghubcli
+mkdir -p /etc/roaminghubcli
+cp you.pub /etc/roaminghubcli/
+/opt/roaminghubcli/RoamingHubCLI --systemd-unit --any --authorize-ssh-key root=/etc/roaminghubcli/you.pub > /etc/systemd/system/roaminghubcli.service
+systemctl daemon-reload
+systemctl enable --now roaminghubcli
+journalctl -u roaminghubcli -f
+ssh -p 22356 root@127.0.0.1
+```
+
+`--systemd-unit` writes the unit instead of starting the hub, which the unit
+then starts with the rest of the command line. What lies beside the solution
+otherwise - `configuration.json`, `accounts/`, `ocpi/`, `certificates/`, the
+SSH host key - is in `/var/lib/roaminghubcli`, the log files in
+`/var/log/roaminghubcli`. There is no prompt on the console: the command line
+is the one over SSH, which is why the key comes with the first start. Without
+it, the password and the key made up for `root` are in `first-start.txt` in
+the state directory, to be read once with `sudo cat` and deleted.
+
+The hub's own ports - the web interface's 2356, SSH's 22356 and the 2357 of
+the roaming partners that connect over a WebSocket - are above 1024 and need
+nothing. A port below 1024 is granted (`CAP_NET_BIND_SERVICE`) where it is on
+the command line - `--port 443`, `--redirect-port 80` -, and only there: the
+unit is written from the command line, not from `configuration.json`, so a
+port below 1024 that only the file names can not be opened. With `--any`,
+read "`--any` puts the sign-in on the network" above first.
 
 
 ### The log
