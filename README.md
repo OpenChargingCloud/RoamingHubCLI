@@ -181,8 +181,24 @@ the roaming partners that connect over a WebSocket - are above 1024 and need
 nothing. A port below 1024 is granted (`CAP_NET_BIND_SERVICE`) where it is on
 the command line - `--port 443`, `--redirect-port 80` -, and only there: the
 unit is written from the command line, not from `configuration.json`, so a
-port below 1024 that only the file names can not be opened. With `--any`,
-read "`--any` puts the sign-in on the network" above first.
+port below 1024 that only the file names can not be opened, and the hub says
+so in the journal. With `--any`, read "`--any` puts the sign-in on the
+network" above first.
+
+Or let systemd hold the ports, and hand them over when it starts the hub -
+socket activation, which needs no capability for any port:
+
+```
+/opt/roaminghubcli/RoamingHubCLI --systemd-socket --any > /etc/systemd/system/roaminghubcli.socket
+systemctl daemon-reload
+systemctl enable --now roaminghubcli.socket roaminghubcli.service
+```
+
+The `.socket` unit holds the ports of the command line; a port that only
+`configuration.json` names - the roaming partners' `webSocketServer` - goes
+into it as one more `ListenStream=`. The ports stay open while the hub
+restarts, and `systemctl reload roaminghubcli` reads its certificates, its
+connections and its accepted chains again without a restart.
 
 
 ### The log
