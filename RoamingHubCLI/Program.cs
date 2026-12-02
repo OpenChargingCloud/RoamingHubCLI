@@ -122,7 +122,13 @@ namespace cloud.charging.open.RoamingHub.CLI
             // Every node's switches; a hub has none of its own.
             var arguments = NodeArguments.Parse(Arguments);
 
-            if (arguments.Refused(Usage) is Int32 refused)
+            // The WebSocket port of the roaming partners is the file's alone,
+            // and off until the file switches it on: --systemd-socket writes
+            // its line commented out. It listens on every address, --any or
+            // not, where the file names none.
+            if (arguments.Refused(Usage,
+                                  MoreListens: [ $"# The WebSocket port of the roaming partners, where \"{MessageServerConfiguration.DefaultSectionName}\": {{ \"enabled\": true }} switches it on:",
+                                                 $"#ListenStream={Hub.DefaultWebSocketPort}" ]) is Int32 refused)
                 return refused;
 
             if (arguments.RefuseTheRest(Usage) is Int32 unknown)

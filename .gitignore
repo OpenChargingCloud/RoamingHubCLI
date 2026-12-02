@@ -324,3 +324,11 @@ known-servers.json
 # The histories of the roaming networks this hub serves, one directory each,
 # beside the configuration: what this installation was told, not the source.
 /poi/
+
+# The logins of the WebSocket port of the roaming partners and the chains it
+# accepts, and the connections written down for them, beside the
+# configuration: who may connect to this installation, with password hashes
+# and key pins - not the source's. Anchored like the accounts.
+/websocket-logins.json
+/ocpp-client-trust/
+/connections/
