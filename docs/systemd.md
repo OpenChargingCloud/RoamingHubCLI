@@ -261,6 +261,14 @@ peers, the keys of its roaming network operator, its certificates, its
 configuration and its SSH host key, so that no SSH client takes it for an
 impostor afterwards.
 
+A unit written before December 2026 lacks `Environment=HOME=...`, which the
+unit now gives the hub, `/var/lib/roaminghubcli`. Without it .NET has no
+home to ask for in a TLS handshake, and the hub presents no server certificate
+at all: HTTPS and the encrypted port of the roaming partners end straight after
+the client's first message.
+Write the unit again, as in step 3, with the same command line, then
+`sudo systemctl daemon-reload` before the start.
+
 
 ## Removing it
 
@@ -285,4 +293,5 @@ network operator, the accounts and the OCPI peers are in there.
 | `Watchdog timeout` | The hub did not say it was alive within `WatchdogSec=`. systemd kills it and starts it again. |
 | `systemd handed over the socket ..., and no listener of this roaming hub is on port ...` | The socket unit holds a port the hub does not listen on - the partners' 2357 while `webSocketServer` is off, say. Comment it out again, or switch the port on. |
 | The roaming partners can not connect, and `[warning ocpi partner tls] ... no server certificate` | The WebSocket port of the partners is unencrypted until the listener `ocpi` has a TLS server identity. Make one on the Certificates page; the port encrypts from the next start. |
+| HTTPS: the browser says the connection was reset, and the journal warns of a handshake that failed | A unit written before `Environment=HOME=...` was in it - see "Updating": write the unit again. |
 | A port below 1024 that can not be opened | That port is only in `configuration.json`, and the unit grants `CAP_NET_BIND_SERVICE` only for the ports of its command line. Put it on the command line and write the unit again, or hold it in the socket unit. |
