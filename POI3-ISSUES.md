@@ -324,3 +324,21 @@ broken; **high** means wrong results, a freeze or a denial of service; **medium*
   `RevocationWait` (3 s), refuses what is revoked and does not hold an answer that did not come against the server.
   It is used for the node's time and name servers ("nts", "dns") alone. To do: the hub's OCPI peers and the
   Mobilithek judged the same way (WWCP_OCPI, WWCP_DatexII, RoamingHub). Rechecked 2026-11-13 at super `4fdb525`.
+
+## Left open on purpose
+
+Decided or deferred while compaction witnesses were added (WWCP_POI `0c17400`, `fdd143d`; RoamingHub `a81d807`,
+`dbb46e2`, `351d871`; 2026-12-06). None needs a change now; each is written down so it is not forgotten.
+
+- **W1. Compaction witnesses come from the configuration only.** `"poi": { "compaction": { "witnesses": [ ... ] } }`
+  names them with their keys and organizations, one list for the whole hub (Achim, 2026-12-06: for now). Taking them
+  from trust lists a hub accepted (SPECIFICATION.md 13.4) instead, or as well, is not done; so a witness whose key
+  changes has to be written into the configuration anew.
+- **W2. After a start, whether a store waits for witnesses is unknown until a compaction ran.** The hub learns it from
+  `RoamingNetworkHistory.OnCompactionWitnesses`, raised by a compaction; until the next one after a start,
+  `GET /api/v1/poi/compaction`, the list and page of the roaming networks and `roamingNetworks` say nothing of a store
+  that waits (RoamingHub README, "poi"). A check at the start would close it.
+- **W3. Without `CoSignPeerCheckpoints`, the checkpoint scheduler compacts on its next tick only.** It subscribes to
+  new checkpoints and checkpoint signatures only when it co-signs them
+  (`WWCP_POI3/History/RoamingNetworkCheckpointScheduler.cs`), so witness signatures arriving otherwise bring a
+  compaction about one `PollInterval` (1 minute) later. Harmless, left as it is; the hub runs no scheduler.
