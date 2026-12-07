@@ -324,10 +324,12 @@ broken; **high** means wrong results, a freeze or a denial of service; **medium*
   most `RevocationWait` (3 s); what is revoked is refused, an answer that did not come is not held against the peer.
   The Mobilithek push client asks the same way, for the trusted roots and the machine's alike
   (`WWCP_DatexII_WebAPI/MobilithekPushClient.cs`). Tests: `OCPIPeerCertificateTests`, `MobilithekCertificateTests`.
-  Still without a revocation check, trusting the machine's roots: the clients answering an OCPI command's
-  `response_url` (WWCP_OCPI), the WebSocket of `RoamingNetworkPeer` (`WWCP_POI3/Sync/RoamingNetworkPeer.cs`; the hub
-  sets no `ConfigureWebSocket`) and the `HttpClient` of `TalerMerchantClient`
-  (`WWCP_POI3_EVTaler/Merchant/TalerMerchantClient.cs`).
+  The clients answering an OCPI command's `response_url` (CPO API of 2.2.1 and 2.3.0) take the validator of the
+  party's client, so the API-wide one as well. **Followed up** (WWCP_POI `69d95d2`, RoamingHub `7474ad0`, 2026-12-07):
+  the hub judges other hubs the same way under the certificate usage "poi" - the WebSocket of a history followed
+  and the client asking of the holders and of what waits there (`POIServerCertificateTests`) - and the clients of
+  WWCP_POI given no check of their caller's ask by default (`ServerCertificateRevocation`: `RoamingNetworkPeer`,
+  `RoamingNetworkWitnessService`, `TalerMerchantClient`; `ServerCertificateRevocationTests`).
 
 ## Left open on purpose
 
