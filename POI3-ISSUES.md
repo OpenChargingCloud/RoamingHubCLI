@@ -315,15 +315,19 @@ broken; **high** means wrong results, a freeze or a denial of service; **medium*
   signed-in account. The Mobilithek `url` takes `https` alone since RoamingHub `68a94a5`. The frontend was clean of XSS
   (lit-html escapes; the one `unsafeHTML` renders a regex-validated QR SVG), paths are pattern-checked, and the CLI
   reaches no shell.
-- **Open:** outbound OCPI/Mobilithek TLS does no revocation check. The OCPI clients hand a
-  `CertificateRevocationCheckMode` through to Hermod's `ATLSClient` (`WWCP_OCPI_Common/HTTP/ACommonHTTPClient.cs:154`)
-  and nobody sets it; the Mobilithek push client builds its chain with `X509RevocationMode.NoCheck`
-  (`WWCP_DatexII_WebAPI/MobilithekPushClient.cs:494`). What held this back, a strict check ending the connections
-  whenever an OCSP or CRL server is out of reach, no longer does: since WWCP_Node `fed51a6` the node judges a server
-  with a lenient one (`JudgeServer`, `WWCP_Node/WWCPNode.ServerCertificates.cs`), which asks online for at most
-  `RevocationWait` (3 s), refuses what is revoked and does not hold an answer that did not come against the server.
-  It is used for the node's time and name servers ("nts", "dns") alone. To do: the hub's OCPI peers and the
-  Mobilithek judged the same way (WWCP_OCPI, WWCP_DatexII, RoamingHub). Rechecked 2026-11-13 at super `4fdb525`.
+- **Fixed** (WWCP_OCPI `face8ab5`, WWCP_DatexII `e9271f1`, RoamingHub `7c12df7`, 2026-12-07): outbound OCPI and
+  Mobilithek TLS asks whether the certificate is revoked. The OCPI library refused every certificate of a peer given no
+  validator of its own (`RemoteAccessInfo.RefuseAllRemoteCertificates`), so a peer reached over HTTPS was never
+  reached; `CommonHTTPAPI.RemoteCertificateValidator` now judges every party given none, and the hub sets it to
+  WWCP_Node's `JudgeServer` with the usage "ocpi" (`RoamingHub/RoamingHub.OCPI.cs`, `JudgeOCPIPeer`): issued for the
+  peer's name, chaining to a root the machine trusts or a TLS root of the store kept for "ocpi", asked online for at
+  most `RevocationWait` (3 s); what is revoked is refused, an answer that did not come is not held against the peer.
+  The Mobilithek push client asks the same way, for the trusted roots and the machine's alike
+  (`WWCP_DatexII_WebAPI/MobilithekPushClient.cs`). Tests: `OCPIPeerCertificateTests`, `MobilithekCertificateTests`.
+  Still without a revocation check, trusting the machine's roots: the clients answering an OCPI command's
+  `response_url` (WWCP_OCPI), the WebSocket of `RoamingNetworkPeer` (`WWCP_POI3/Sync/RoamingNetworkPeer.cs`; the hub
+  sets no `ConfigureWebSocket`) and the `HttpClient` of `TalerMerchantClient`
+  (`WWCP_POI3_EVTaler/Merchant/TalerMerchantClient.cs`).
 
 ## Left open on purpose
 
