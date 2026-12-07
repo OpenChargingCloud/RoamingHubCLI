@@ -341,7 +341,11 @@ Decided or deferred while compaction witnesses were added (WWCP_POI `0c17400`, `
 - **W2. After a start, whether a store waits for witnesses is unknown until a compaction ran.** The hub learns it from
   `RoamingNetworkHistory.OnCompactionWitnesses`, raised by a compaction; until the next one after a start,
   `GET /api/v1/poi/compaction`, the list and page of the roaming networks and `roamingNetworks` say nothing of a store
-  that waits (RoamingHub README, "poi"). A check at the start would close it.
+  that waits (RoamingHub README, "poi"). A check at the start would close it. **Done** (WWCP_POI `a47cd38`,
+  RoamingHub `4021412`, 2026-12-07): `RoamingNetworkHistory.CheckCompactionWitnesses()` finds it as a compaction
+  would, without compacting, and the hub asks it as soon as a store is loaded or made; a store without any checkpoint
+  says so. Tests: `Whether_a_history_waits_for_witnesses_is_found_without_compacting`,
+  `AStoreThatKeepsGrowingIsSaidToAtTheStart`.
 - **W3. Without `CoSignPeerCheckpoints`, the checkpoint scheduler compacts on its next tick only.** It subscribes to
   new checkpoints and checkpoint signatures only when it co-signs them
   (`WWCP_POI3/History/RoamingNetworkCheckpointScheduler.cs`), so witness signatures arriving otherwise bring a
