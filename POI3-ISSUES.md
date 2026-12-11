@@ -56,7 +56,13 @@ connection is refused. The session cookie is `Secure` and HSTS is sent where the
 trusted proxy by its `Forwarded`/`X-Forwarded-Proto`. Plain HTTP beyond the loopback is still served, and said
 loudly: in the log, below the banner, on the Configuration page and in `/api/v1/auth/me` for an administrator.
 Left: HSTS is sent on the web interface, not on the JSON API; the other CLIs read the `"web"` section, but take the
-switches only once they pass `NodeArguments.Web` to their node.
+switches only once they pass `NodeArguments.Web` to their node. **Done** (2026-12-09): every node CLI passes
+`NodeArguments.Web` on (`RoamingHubCLI`, `CSMSCLI`, `ChargingStationCLI`, `EVCLI`, `EMSPCLI`, `GatewayCLI`,
+`GridOperatorCLI`, `LocalControllerCLI`, `PKICLI`), and `WWCP_Node` now sends HSTS on the JSON API (`/api/...`,
+sign-out, SSE event streams, `/favicon.ico`) and pipeline refusals (`CrossSitePipeline`, `ReadOnlyAPIKeyPipeline`)
+via `WWCPNode.CommonSecurityHeaders` / `CommonSecurityHeadersFor` whenever `ReachedOverHTTPS` holds (tests:
+`DirectHTTPSTests.TheJSONAPICarriesHSTSOverHTTPS_AndNoneWhenDisabled`,
+`ProxyHTTPSTests.TheJSONAPICarriesHSTSPerRequestBehindATrustedProxy`).
 
 **S22 and S23 fixed on 2026-10-27** (Hermod `b38805ec`, WWCP_Node `9e6d00d`, WWCP_POI `7862c86`, RoamingHub
 `691028c`): SSH passwords count against the web sign-in's ration, per client and per account, are hashed outside
@@ -188,7 +194,10 @@ the documentation name their ids so; WWCP_POI.TS and the vectors of WWCPPOIConfo
   4, the docs of the entities). Nobody is refused for it, and its keys are checked at its `createdAt` still. It changes
   what a version holds, so WWCP_POI.TS and the vectors of WWCPPOIConformanceTests follow (three rebased change sets of
   `poi-histories.json`). Not solved by it: a change committed long after its `createdAt` shows a `lastChange` before a
-  consumer's last pull, e.g. OCPI `date_from`; the OCPI export should take the time the hub saw a change.
+  consumer's last pull, e.g. OCPI `date_from`; the OCPI export should take the time the hub saw a change. **Done** in
+  OCPI (`OCPI-ISSUES.md` O13, WWCP_OCPI `114115ce`, test refined in `fc7aada7`): the 2.2.1 and 2.3.0 POI3 publishers
+  date stored tariffs, locations and EVSE statuses with the time they are stored rather than `changeSet.createdAt`
+  (`POI3AdapterTests.WhatIsPublishedIsDatedWhenItIsStored`).
 - S24: a party has at most `MaxPendingChangeSetsPerParty` (50) change sets waiting, counted for the party of the first
   signature of each one, and a change set waits `PendingChangeSetExpiry` (30 days) at most, from when it came, kept in
   the store as `since` (this replaces the "no expiry" of 2026-10-22); the bound of 1000 stays. A server adding
