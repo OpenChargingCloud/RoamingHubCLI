@@ -339,7 +339,12 @@ Decided or deferred while compaction witnesses were added (WWCP_POI `0c17400`, `
 - **W1. Compaction witnesses come from the configuration only.** `"poi": { "compaction": { "witnesses": [ ... ] } }`
   names them with their keys and organizations, one list for the whole hub (Achim, 2026-12-06: for now). Taking them
   from trust lists a hub accepted (SPECIFICATION.md 13.4) instead, or as well, is not done; so a witness whose key
-  changes has to be written into the configuration anew.
+  changes has to be written into the configuration anew. **Done** (RoamingHub `237c984`, 2026-12-11; Achim: as well,
+  approved by id, warnings only where allowed, keys changed by the next list verified): `compaction.trustLists`
+  names curators by their anchors and the `approvedWitnesses` of each; the hub fetches their lists at the start and
+  hourly, takes one only if it follows the one accepted before, keeps it in `poiTrustLists.json`, and counts an
+  approved witness for the networks its list names, between its `notBefore` and `notAfter`, unless its organization
+  changed and it is not in `allowWarnings`. Tests: `POITrustListConfigurationTests`, `POICompactionTrustListTests`.
 - **W2. After a start, whether a store waits for witnesses is unknown until a compaction ran.** The hub learns it from
   `RoamingNetworkHistory.OnCompactionWitnesses`, raised by a compaction; until the next one after a start,
   `GET /api/v1/poi/compaction`, the list and page of the roaming networks and `roamingNetworks` say nothing of a store
