@@ -42,10 +42,28 @@ S5, S11 and S26 are fixed in part; what is left is said in each. The others stil
 | S9 conflicting branches without bound (DoS of consensus) | `ef1312d` | a change set only for a version at most `MaxRevisionsBehindHead` (1000) below the head and not before the latest checkpoint (422); conflicting tip pairs remembered until a tip changes; merge bases by one walk back to the fork |
 | S10 the peer trusts a snapshot by a name check | `ff2c56f` | `TrustAnchor` replaces `TrustedRoamingNetworkOperatorKeyIds` and is mandatory; a snapshot carries the attestations of its head, a checkpoint the quorum of the operator; a history held is replaced only where anchored checkpoints prove its head, else kept until `ResetHistoryAsync`; never an earlier epoch |
 
-Left of S2 and S9: commits appended from servers allowed to push (`AuthorizeCommitPush`) are bound by neither rule,
-so such a server can still make a conflicting branch the head of those taking its commits, and a branch it forked long
-ago still holds compaction back (SPECIFICATION.md section 7, open point 2). The hub allows no pushes. Keeping the head
-on its line by the operator's attestations was put off until servers push to each other.
+Left of S2 and S9: commits appended from servers allowed to push (`AuthorizeCommitPush`) are bound by neither rule.
+Since WWCP_POI `0a144c1` (2026-12-05) the head is chosen by quorum-anchored order (SPECIFICATION.md 5.3 and 7,
+`RoamingNetworkHistory.QuorumHead.cs`), so a pushed branch without the quorum of the roaming network operator no longer
+displaces a quorum-backed head by its revision alone, and compaction prunes such a branch once checkpoints or
+`MaxRevisionsBehindHead` leave it behind (10.6). The hub allows no pushes.
+
+**Task: commit pushes between hubs** (Achim, 2026-12-14: written down, not started). Hubs keep each other in step by
+following (pull) and, where they co-sign, by pushing change sets, from which each commits the same deterministic commit.
+A hub taking finished commits from other servers would get them without the delay of following, also for networks it
+does not co-sign. Two parts, the first before the second:
+
+1. **WWCP_POI**: show by tests what a server allowed to push can still do, now that the head is quorum-anchored: a
+   pushed conflicting branch without quorum does not become the head, a pushed branch forked before the latest
+   checkpoint or more than `MaxRevisionsBehindHead` below the head is refused or pruned, and many pushed side branches
+   are bounded (S9). Where a test shows a gap, bind pushed commits by the same rules as change sets (409/422 answers
+   of `POST .../commits`), or decide with Achim that the quorum-anchored head is enough. Then this paragraph and S2/S9
+   are closed or say what is left.
+2. **Hub** (RoamingHub): a configuration naming the servers allowed to push per roaming network (by their TLS client
+   certificate or their key, as the peers of the hub are named), wired to `POI_API.AuthorizeCommitPush`; pushes
+   refused where nothing is configured, as now; the hub pushes its own commits to those peers that take them; shown in
+   `GET /api/v1/poi/...`, the roaming network page and the CLI as the compaction witnesses are; README section "poi";
+   tests with two hubs, one pushing to the other, and with a push refused for a server not named.
 
 **S13 fixed on 2026-10-27** (WWCP_Node `c2422e1`, Hermod `f1a6bbd8`, RoamingHub `80c1db7`), as the maintainer
 chose: every node, the hub among them, serves HTTPS of its own or trusts the proxies named in
