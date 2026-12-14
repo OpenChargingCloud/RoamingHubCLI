@@ -48,6 +48,18 @@ Since WWCP_POI `0a144c1` (2026-12-05) the head is chosen by quorum-anchored orde
 displaces a quorum-backed head by its revision alone, and compaction prunes such a branch once checkpoints or
 `MaxRevisionsBehindHead` leave it behind (10.6). The hub allows no pushes.
 
+Shown by tests in WWCP_POI `9a8c33b` (2026-12-14, `WitnessAndQuorumHeadTests`, "A_pushed_…"): a pushed conflicting
+branch forked after the latest quorum-backed commit ties with the branch here in its quorum rank and so becomes the
+head by its revision; no checkpoint is made of it, as a checkpoint is of the commit all tips follow. Attested by the
+`AttestationSigners`, it became quorum-backed for good. Fixed in the same commit, as Achim chose: the signers attest
+by themselves (new head, `RefreshAttestations`) only a head that follows the commit they attested last, or one the
+quorum ranks above it; where nothing was attested yet, not a head another tip equals in its quorum rank; `TryAttest`
+attests deliberately (SPECIFICATION.md 8.4, "Switch of branches"). Left, as decided: where no quorum backs anything
+(no checkpoint, attestation or RNO commit signature), a pushed branch holds compaction back however old it is and
+leads by its revision, as any branch does there; the number of side tips is bounded only by each commit needing an
+owner-signed change set not committed before. The 409/422 rules stay for change sets only: `TryAppend` serves
+following as well, where refusing would part the histories for good.
+
 **Task: commit pushes between hubs** (Achim, 2026-12-14: written down, not started). Hubs keep each other in step by
 following (pull) and, where they co-sign, by pushing change sets, from which each commits the same deterministic commit.
 A hub taking finished commits from other servers would get them without the delay of following, also for networks it
@@ -58,12 +70,16 @@ does not co-sign. Two parts, the first before the second:
    checkpoint or more than `MaxRevisionsBehindHead` below the head is refused or pruned, and many pushed side branches
    are bounded (S9). Where a test shows a gap, bind pushed commits by the same rules as change sets (409/422 answers
    of `POST .../commits`), or decide with Achim that the quorum-anchored head is enough. Then this paragraph and S2/S9
-   are closed or say what is left.
+   are closed or say what is left. **Done 2026-12-14** (WWCP_POI `9a8c33b`, see above).
 2. **Hub** (RoamingHub): a configuration naming the servers allowed to push per roaming network (by their TLS client
    certificate or their key, as the peers of the hub are named), wired to `POI_API.AuthorizeCommitPush`; pushes
    refused where nothing is configured, as now; the hub pushes its own commits to those peers that take them; shown in
    `GET /api/v1/poi/...`, the roaming network page and the CLI as the compaction witnesses are; README section "poi";
-   tests with two hubs, one pushing to the other, and with a push refused for a server not named.
+   tests with two hubs, one pushing to the other, and with a push refused for a server not named. Besides:
+   `"signCommits": "all"` (`SignCommitsByItself`) signs back from the head to the last commit this hub signed or
+   approved, so it would sign a pushed conflicting branch that became the head by its revision, and RNO commit
+   signatures of `minConsensus` holders make it quorum-backed as attestations would; it must sign only a head that
+   follows the commit it signed last, or one the quorum ranks above it, as the attestation signers do.
 
 **S13 fixed on 2026-10-27** (WWCP_Node `c2422e1`, Hermod `f1a6bbd8`, RoamingHub `80c1db7`), as the maintainer
 chose: every node, the hub among them, serves HTTPS of its own or trusts the proxies named in
