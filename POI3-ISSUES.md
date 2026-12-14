@@ -94,9 +94,14 @@ does not co-sign. Two parts, the first before the second:
      the list `roamingNetworks` prints and the list of the roaming networks on the page (*takes pushes from anybody*).
      Achim: anonymous pushes stay taken while the configuration names no peers for a roaming network, said once per
      roaming network in the log, as a transition. Tests `CommitPushTests` (none, a peer not named, the peer named).
-     Left: a hub showing a token the other hub does not know is refused the WebSocket altogether, also to follow,
-     as for every unknown credential (`AuthenticatePOIClient`). Tokens set on the page as well since RoamingHub
-     `02c50c3` (*Tokens shown at other hubs* below the list of the roaming networks, poi:edit, Achim 2026-12-14).
+     Tokens set on the page as well since RoamingHub `02c50c3` (*Tokens shown at other hubs* below the list of the
+     roaming networks, poi:edit, Achim 2026-12-14). A token the other hub refuses - unknown there, or of a peer
+     suspended - cost the WebSocket there altogether, also to follow, as every unknown credential is refused
+     (`AuthenticatePOIClient`, which stays so); since RoamingHub `1393a29` the hub showing it connects without it
+     then, following on as anybody may, says so once in its log and as *refused there* in `GET /api/v1/poi/pushes`
+     ("refused"), `roamingNetworks pushes` and on the page, and shows it again after `PushTokenRetryAfter` (10
+     minutes) when it looks, and at once when it is set again (Achim, 2026-12-14). Test
+     `CommitPushTests.ATokenRefusedThereIsLeftOutUntilItIsShownAgain`.
 
 **S13 fixed on 2026-10-27** (WWCP_Node `c2422e1`, Hermod `f1a6bbd8`, RoamingHub `80c1db7`), as the maintainer
 chose: every node, the hub among them, serves HTTPS of its own or trusts the proxies named in
