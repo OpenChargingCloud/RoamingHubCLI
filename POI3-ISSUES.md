@@ -83,12 +83,19 @@ does not co-sign. Two parts, the first before the second:
      as for attestations, was not enough: a hub signs when it looks, and a branch pushed before it looked at the commit
      here follows the one it signed last as well. Test `FollowTests.AllSignsNoPushedBranchThatLeadsByItsRevisionAlone`;
      README "poi" and SHAREHOLDERS.md 6.4.
-   - **Step 2, open**: pushes only from the hubs of the other holders. They open their connections to each other with
-     the token of a peer of the other hub (named beside `alsoAt`), and `AuthorizeCommitPush` takes commits only from the
-     peers the configuration names for that roaming network; shown in `GET /api/v1/poi/...`, the roaming network page and
-     the CLI as the compaction witnesses are; README section "poi"; tests with two hubs, one pushing to the other, and a
-     push refused for a peer not named. Achim, 2026-12-14: anonymous pushes stay taken while the configuration names no
-     peers for a roaming network, said loudly in the log, as a transition.
+   - **Step 2, done 2026-12-14** (RoamingHub `ce5da95`): pushes only from the hubs of the other holders.
+     `"poi": { "pushesFrom": { "QA": [ "DE-HBB_HUB" ] } }` names, per roaming network, the peers of the hub whose pushed
+     commits it takes (`AuthorizePushedCommits`, `RoamingHub.POIPushes.cs`), each identified by the token of its peer
+     there, asked again at every push. The token a hub shows at another one is not in the configuration file, which
+     holds nothing secret (WWCP_Node), as Achim chose: `roamingNetworks token <url> <token>` / `untoken <url>` and
+     `POST /api/v1/poi/pushes/tokens` set it per server, kept in `poi/pushTokens.json` for the owner only, never shown
+     back, out of the command history, sent as "Authorization: Bearer" only over TLS or to the loopback; the connections
+     there are opened anew when it changes. Shown in `GET /api/v1/poi/pushes` (peers:read), `roamingNetworks pushes`,
+     the list `roamingNetworks` prints and the list of the roaming networks on the page (*takes pushes from anybody*).
+     Achim: anonymous pushes stay taken while the configuration names no peers for a roaming network, said once per
+     roaming network in the log, as a transition. Tests `CommitPushTests` (none, a peer not named, the peer named).
+     Left: a hub showing a token the other hub does not know is refused the WebSocket altogether, also to follow,
+     as for every unknown credential (`AuthenticatePOIClient`); the page shows, it does not set tokens.
 
 **S13 fixed on 2026-10-27** (WWCP_Node `c2422e1`, Hermod `f1a6bbd8`, RoamingHub `80c1db7`), as the maintainer
 chose: every node, the hub among them, serves HTTPS of its own or trusts the proxies named in

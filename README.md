@@ -454,7 +454,9 @@ to hold the keys of its operator as well, and `"url"` says where this hub is
 reached, which the roaming networks it makes and the trust anchors it serves
 name from then on. `"signCommits"` beside a trust anchor says which commits
 the hub signs by itself there: `"approved"`, as said, `"none"`, or `"all"` it
-took into its copy.
+took into its copy. `"pushesFrom": { "QA": [ "DE-HBB_HUB" ] }` names the peers
+whose pushed commits a roaming network several make takes, and `roamingNetworks
+token <url> <token>` sets the token of its peer a hub shows at another one.
 
 Several hubs operate one roaming network together, each holding one voice:
 `roamingNetworks <id> join` at a hub following asks to hold the keys of its
