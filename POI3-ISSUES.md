@@ -46,7 +46,10 @@ Left of S2 and S9: commits appended from servers allowed to push (`AuthorizeComm
 Since WWCP_POI `0a144c1` (2026-12-05) the head is chosen by quorum-anchored order (SPECIFICATION.md 5.3 and 7,
 `RoamingNetworkHistory.QuorumHead.cs`), so a pushed branch without the quorum of the roaming network operator no longer
 displaces a quorum-backed head by its revision alone, and compaction prunes such a branch once checkpoints or
-`MaxRevisionsBehindHead` leave it behind (10.6). The hub allows no pushes.
+`MaxRevisionsBehindHead` leave it behind (10.6). Corrected 2026-12-14: the hub does take pushed commits, since
+SHAREHOLDERS.md phase 7.1, where several hold the keys of the operator and it is one of them, from everybody
+(`AuthorizeCommitPush` in `RoamingHub.POI.cs`), each checked as every commit; the hubs of the holders push to each
+other over anonymous connections.
 
 Shown by tests in WWCP_POI `9a8c33b` (2026-12-14, `WitnessAndQuorumHeadTests`, "A_pushed_…"): a pushed conflicting
 branch forked after the latest quorum-backed commit ties with the branch here in its quorum rank and so becomes the
@@ -71,15 +74,21 @@ does not co-sign. Two parts, the first before the second:
    are bounded (S9). Where a test shows a gap, bind pushed commits by the same rules as change sets (409/422 answers
    of `POST .../commits`), or decide with Achim that the quorum-anchored head is enough. Then this paragraph and S2/S9
    are closed or say what is left. **Done 2026-12-14** (WWCP_POI `9a8c33b`, see above).
-2. **Hub** (RoamingHub): a configuration naming the servers allowed to push per roaming network (by their TLS client
-   certificate or their key, as the peers of the hub are named), wired to `POI_API.AuthorizeCommitPush`; pushes
-   refused where nothing is configured, as now; the hub pushes its own commits to those peers that take them; shown in
-   `GET /api/v1/poi/...`, the roaming network page and the CLI as the compaction witnesses are; README section "poi";
-   tests with two hubs, one pushing to the other, and with a push refused for a server not named. Besides:
-   `"signCommits": "all"` (`SignCommitsByItself`) signs back from the head to the last commit this hub signed or
-   approved, so it would sign a pushed conflicting branch that became the head by its revision, and RNO commit
-   signatures of `minConsensus` holders make it quorum-backed as attestations would; it must sign only a head that
-   follows the commit it signed last, or one the quorum ranks above it, as the attestation signers do.
+2. **Hub** (RoamingHub), re-cut 2026-12-14 once it showed that pushes exist already (above), in two steps:
+   - **Step 1, done 2026-12-14** (RoamingHub `3d32e8e`): `"signCommits": "all"` (`SignCommitsByItself`) signed back from
+     the head to the last commit this hub signed or approved, so it signed a pushed conflicting branch that became the
+     head by its revision, and RNO commit signatures of `minConsensus` holders make it quorum-backed as attestations
+     would. Now `"all"` holds only while the head leads by the quorum: where another tip equals it in its quorum rank,
+     the hub signs only what it approved, logs why, and leaves the rest to `sign`. "Follows the commit signed last",
+     as for attestations, was not enough: a hub signs when it looks, and a branch pushed before it looked at the commit
+     here follows the one it signed last as well. Test `FollowTests.AllSignsNoPushedBranchThatLeadsByItsRevisionAlone`;
+     README "poi" and SHAREHOLDERS.md 6.4.
+   - **Step 2, open**: pushes only from the hubs of the other holders. They open their connections to each other with
+     the token of a peer of the other hub (named beside `alsoAt`), and `AuthorizeCommitPush` takes commits only from the
+     peers the configuration names for that roaming network; shown in `GET /api/v1/poi/...`, the roaming network page and
+     the CLI as the compaction witnesses are; README section "poi"; tests with two hubs, one pushing to the other, and a
+     push refused for a peer not named. Achim, 2026-12-14: anonymous pushes stay taken while the configuration names no
+     peers for a roaming network, said loudly in the log, as a transition.
 
 **S13 fixed on 2026-10-27** (WWCP_Node `c2422e1`, Hermod `f1a6bbd8`, RoamingHub `80c1db7`), as the maintainer
 chose: every node, the hub among them, serves HTTPS of its own or trusts the proxies named in
