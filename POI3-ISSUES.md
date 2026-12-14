@@ -95,7 +95,8 @@ does not co-sign. Two parts, the first before the second:
      Achim: anonymous pushes stay taken while the configuration names no peers for a roaming network, said once per
      roaming network in the log, as a transition. Tests `CommitPushTests` (none, a peer not named, the peer named).
      Left: a hub showing a token the other hub does not know is refused the WebSocket altogether, also to follow,
-     as for every unknown credential (`AuthenticatePOIClient`); the page shows, it does not set tokens.
+     as for every unknown credential (`AuthenticatePOIClient`). Tokens set on the page as well since RoamingHub
+     `02c50c3` (*Tokens shown at other hubs* below the list of the roaming networks, poi:edit, Achim 2026-12-14).
 
 **S13 fixed on 2026-10-27** (WWCP_Node `c2422e1`, Hermod `f1a6bbd8`, RoamingHub `80c1db7`), as the maintainer
 chose: every node, the hub among them, serves HTTPS of its own or trusts the proxies named in
