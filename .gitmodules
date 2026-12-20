@@ -28,3 +28,6 @@
 [submodule "libs/WWCP_DatexII"]
 	path = libs/WWCP_DatexII
 	url = https://github.com/OpenChargingCloud/WWCP_DatexII.git
+[submodule "libs/COSE.NET"]
+	path = libs/COSE.NET
+	url = https://github.com/Vanaheimr/COSE.NET.git

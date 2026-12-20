@@ -311,13 +311,18 @@ jobs:
       #
       # --remote is what makes this a different question from a plain update: it
       # ignores the sha recorded here and takes the tip of the submodule's
-      # remote HEAD, which for all of these is master. Not --recursive: none of
-      # them has submodules of its own.
+      # remote HEAD, which for all of these is master. Not --recursive with
+      # --remote: Styx and COSE.NET carry MetrologicalCBOR.NET as a submodule
+      # of their own, and the tip of each is asked which commit of it belongs
+      # there, not the tip of MetrologicalCBOR.NET. So the second step runs
+      # inside each submodule, where a plain update checks out what that tip
+      # pins; run here, it would move the submodules back to their pins.
       - name: Move every submodule to its tip
         shell: bash
         run: |
           git submodule status | awk '{ print $2, $1 }' > "$RUNNER_TEMP/pinned.txt"
           git submodule update --remote
+          git submodule foreach --quiet 'git submodule update --init --recursive'
           {
             echo '## The submodules at their tips'
             echo
