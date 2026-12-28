@@ -312,8 +312,8 @@ jobs:
       # --remote is what makes this a different question from a plain update: it
       # ignores the sha recorded here and takes the tip of the submodule's
       # remote HEAD, which for all of these is master. Not --recursive with
-      # --remote: Styx and COSE.NET carry MetrologicalCBOR.NET as a submodule
-      # of their own, and the tip of each is asked which commit of it belongs
+      # --remote: COSE.NET carries MetrologicalCBOR.NET as a submodule of its
+      # own, and the tip of COSE.NET is asked which commit of it belongs
       # there, not the tip of MetrologicalCBOR.NET. So the second step runs
       # inside each submodule, where a plain update checks out what that tip
       # pins; run here, it would move the submodules back to their pins.
