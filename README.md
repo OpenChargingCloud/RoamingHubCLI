@@ -569,8 +569,8 @@ server is held to none.
 | | |
 |---|---|
 | `RoamingHubCLI/` | the command line: what -h and the console say of the hub at a start, among every node's switches and lines |
-| `RoamingHubCLI/CLI/` | the prompt, and one file per command that can be typed at it |
 | `libs/RoamingHub/RoamingHub/` | the hub itself - its section of the configuration, its JSON API, its OCPI bindings, its traffic log |
+| `libs/RoamingHub/RoamingHub/CommandLine/` | the prompt, and the hub's own commands that can be typed at it |
 | `libs/RoamingHub/RoamingHub/Frontend/` | the web interface: TypeScript and SCSS, bundled by webpack |
 | `libs/RoamingHub/RoamingHubTests/` | what a hub does when a peer, or a stranger, talks to it |
 | `libs/WWCP_Node/` | what the hub is before it is a hub: the log, the configuration file, name resolution and the time, the certificate store, the accounts and their roles, and the web server |
