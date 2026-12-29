@@ -395,6 +395,12 @@ broken; **high** means wrong results, a freeze or a denial of service; **medium*
   and the client asking of the holders and of what waits there (`POIServerCertificateTests`) - and the clients of
   WWCP_POI given no check of their caller's ask by default (`ServerCertificateRevocation`: `RoamingNetworkPeer`,
   `RoamingNetworkWitnessService`, `TalerMerchantClient`; `ServerCertificateRevocationTests`).
+  **Followed up** (RoamingHub `c278a67`, 2026-12-29): a connection made while a root of the store vouched for the other
+  hub was kept after that root was deleted, switched off or no longer kept for "poi", as a certificate is only looked at
+  in the handshake. The hub now closes such a WebSocket and opens it anew, and asks nothing more over a connection of
+  its HTTP client made before the store changed (`RoamingHub/RoamingHub.POIRoots.cs`). Tests:
+  `AConnectionKeptIsUsedNoLongerOnceItsRootDoesNotVouch`, `AHubIsFollowedNoLongerOnceItsRootDoesNotVouch`,
+  `AHubIsFollowedOnWhereAnotherRootChanges`.
 
 ## Left open on purpose
 

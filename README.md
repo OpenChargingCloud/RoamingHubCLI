@@ -578,9 +578,9 @@ server is held to none.
 | `libs/WWCP_POI/` | the points of interest: POI 3, its roaming networks, their change sets, history and sync |
 | `scripts/` | end to end runs of the hub with another program of the OpenChargingCloud: `endToEnd-gridOperator.sh`, a grid operator publishing itself to a roaming network |
 
-The command line is this program's vocabulary and nothing else - the switches
-at a start and the commands at the prompt. What a roaming hub *is*, and what
-it does, lives in `libs/RoamingHub`.
+This program is the switches at a start, and what it says of the hub there.
+What a roaming hub *is*, and what it does, lives in `libs/RoamingHub`, the
+commands at the prompt among it; those every node has are in `libs/WWCP_Node`.
 
 
 ### Your participation
